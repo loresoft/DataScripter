@@ -142,7 +142,9 @@ export class SqlGenerator {
     this.writeColumnNames(scripted, 8, "s", isInsertable, this._singleLine);
     scripted.push(`    )`);
     this.writeUpdate(scripted, 8, this._singleLine);
-    scripted.push(`OUTPUT $action AS [Action];`);
+    const outputColumns = this._keyColumns.map((columnName) => `inserted.${quoteName(columnName)}`);
+    outputColumns.push(`$action AS [Action]`);
+    scripted.push(`OUTPUT ${outputColumns.join(", ")};`);
 
     if (hasIdentity) {
       scripted.push(``);

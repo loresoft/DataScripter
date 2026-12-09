@@ -7,7 +7,7 @@ Visual Studio Code extension that generates a `MERGE` script for the data in a S
 ## Features
 
 - **Scripts from the Object Explorer**: right-click a table or view to script its data as a single `MERGE` statement.
-- **Repeatable scripts**: the `MERGE` inserts the rows that are missing and updates the rows that exist, so it can be run again and again, and reports the action taken for every row.
+- **Repeatable scripts**: the `MERGE` inserts the rows that are missing and updates the rows that exist, so it can be run again and again, and reports the selected matching columns followed by the action taken for every row.
 - **All or part of the data**: edit the query before it runs to filter the rows or change the columns that are scripted.
 - **Choice of matching columns**: select the columns used to match existing rows, with the primary key or the identity column selected by default.
 - **Identity and read-only columns**: identity values are kept with `SET IDENTITY_INSERT`, and computed, `rowversion` and generated always columns are left out.
@@ -85,7 +85,7 @@ WHEN MATCHED THEN
         t.[Description] = s.[Description],
         t.[DisplayOrder] = s.[DisplayOrder],
         t.[IsActive] = s.[IsActive]
-OUTPUT $action AS [Action];
+OUTPUT inserted.[Id], $action AS [Action];
 ```
 
 ## Settings

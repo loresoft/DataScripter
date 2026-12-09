@@ -34,7 +34,10 @@ suite("SqlGenerator", () => {
     assert.ok(script.includes("MERGE INTO [dbo].[OrderLine] AS t"));
     assert.ok(script.includes("    (1, 1, 5),\n    (1, 2, 7)"));
     assert.ok(script.includes("    t.[OrderId] = s.[OrderId] AND t.[LineNumber] = s.[LineNumber]"));
-    assert.ok(script.includes("    UPDATE SET\n        t.[Quantity] = s.[Quantity]\nOUTPUT $action AS [Action];"));
+    assert.ok(script.includes(
+      "    UPDATE SET\n        t.[Quantity] = s.[Quantity]\n" +
+      "OUTPUT inserted.[OrderId], inserted.[LineNumber], $action AS [Action];"
+    ));
     assert.ok(!script.includes("IDENTITY_INSERT"));
   });
 
@@ -54,6 +57,7 @@ suite("SqlGenerator", () => {
     assert.ok(script.includes("SET IDENTITY_INSERT [dbo].[Status] OFF;"));
     assert.ok(script.includes("    (1, N'Active')\n"));
     assert.ok(script.includes("        s.[Id],\n        s.[Name]\n"));
+    assert.ok(script.includes("OUTPUT inserted.[Id], $action AS [Action];"));
     assert.ok(!script.includes("NameLength"));
   });
 
@@ -201,6 +205,7 @@ suite("SqlGenerator", () => {
     assert.ok(script.includes("MERGE INTO [dbo].[Od]]d] AS t"));
     assert.ok(script.includes("    t.[Odd]]Name] = s.[Odd]]Name]\n"));
     assert.ok(script.includes("        s.[Id],\n        s.[Odd]]Name]\n"));
+    assert.ok(script.includes("OUTPUT inserted.[Odd]]Name], $action AS [Action];"));
   });
 
   test("leaves columns out of the part of the merge they cannot be written in", () => {
@@ -218,6 +223,7 @@ suite("SqlGenerator", () => {
 
     assert.ok(script.includes("    INSERT\n    (\n        [Id],\n        [Code],\n        [Name]\n    )"));
     assert.ok(script.includes("    UPDATE SET\n        t.[Name] = s.[Name]\nOUTPUT"));
+    assert.ok(script.includes("OUTPUT inserted.[Code], $action AS [Action];"));
     assert.ok(!script.includes("Version"));
   });
 
@@ -238,6 +244,7 @@ suite("SqlGenerator", () => {
     assert.ok(script.includes("    VALUES\n    (\n        s.[Id], s.[Code], s.[Name]\n    )\n"));
     assert.ok(script.includes("AS s\n(\n    [Id], [Code], [Name]\n)\n"));
     assert.ok(script.includes("    UPDATE SET\n        t.[Code] = s.[Code], t.[Name] = s.[Name]\nOUTPUT"));
+    assert.ok(script.includes("OUTPUT inserted.[Id], $action AS [Action];"));
   });
 
   test("leaves the update out when every column is used to match rows", () => {
@@ -249,9 +256,11 @@ suite("SqlGenerator", () => {
       [["1", "2"]]
     );
 
-    const script = new SqlGenerator(results, ["UserId", "RoleId"], "dbo", "UserRole").GenerateMerge();
+    const script = new SqlGenerator(results, ["RoleId", "UserId"], "dbo", "UserRole").GenerateMerge();
 
-    assert.ok(script.includes("        s.[RoleId]\n    )\nOUTPUT $action AS [Action];"));
+    assert.ok(script.includes(
+      "        s.[RoleId]\n    )\nOUTPUT inserted.[RoleId], inserted.[UserId], $action AS [Action];"
+    ));
     assert.ok(!script.includes("WHEN MATCHED"));
   });
 
